@@ -8,7 +8,7 @@ name: release
 on:
   push:
     tags: ['v*']
-  workflow_dispatch:   # runs the checks only; publishing happens on tags
+  workflow_dispatch:   # runs the checks only, no publish; also proves the OIDC trust
 
 permissions:
   contents: read
@@ -47,8 +47,10 @@ jobs:
       - name: package
         run: cargo package --locked
 
+      # Runs on every invocation, tags and workflow_dispatch alike: the exchange is what
+      # crates.io checks against the trusted-publisher entry (repository + this file's
+      # name), so a dispatch run proves the trust without publishing anything.
       - name: crates.io token (Trusted Publishing, OIDC)
-        if: startsWith(github.ref, 'refs/tags/')
         id: crates-io-auth
         uses: rust-lang/crates-io-auth-action@v1
 
