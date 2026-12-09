@@ -226,3 +226,109 @@ pub fn unflagged(n_rows: usize, n_chan: usize, n_corr: usize) -> Vec<bool> {
 pub fn unit_weights(n_rows: usize, n_chan: usize) -> Vec<f32> {
     vec![1.0; n_rows * n_chan]
 }
+
+// From ddfacet-gridder's testutil: the semaphore-install serialisation and the
+// gridding kernel's GridArgs builder (DDFacet#191, moved here with the kernels).
+
+
+/// The single serialisation point for every test that installs the
+/// process-global semaphore set.
+pub static SEM_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Take the semaphore-install guard.  A poisoned lock means some other test
+/// failed while holding it; that is not a reason for every later test to fail
+/// too, so the poisoned lock is recovered rather than propagated.
+pub fn sem_guard() -> std::sync::MutexGuard<'static, ()> {
+    SEM_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// `n` pid-unique semaphore names, so a test's `pySetSemaphores` equivalent
+/// never collides with another test binary's.
+pub fn sem_names(n: usize) -> Vec<String> {
+    let prefix = format!("/ddf_test_{}", std::process::id());
+    (0..n).map(|i| format!("{}_{}", prefix, i)).collect()
+}
+
+/// The gridding-kernel side of the kernel crate's `KernelFixture`: its `GridArgs` builder.
+///
+/// A trait rather than another `impl` block because the fixture is the kernel crate's type.
+/// Every kernel test does `use crate::testutil::*`, so `f.grid_args(..)` reads as it always
+/// did.
+///
+/// Build `GridArgs` borrowing this fixture's uvw/freqs/chan-mapping and the
+/// caller's buffers.  `cfs`/`cfs_conj` and their side lists come from the
+/// caller (`CfSet::refs()` + `&cf_set.sides`), so they outlive the args.
+pub trait GridArgsExt<'a, T: crate::gridkernel::Cell> {
+    #[allow(clippy::too_many_arguments)]
+    fn grid_args(
+        &'a self,
+        cfs: &'a [&'a [Complex32]],
+        cfs_conj: &'a [&'a [Complex32]],
+        cf_sides: &'a [usize],
+        cf_conj_sides: &'a [usize],
+        grid: &'a mut [T],
+        vis: &'a [Complex32],
+        flags: &'a [bool],
+        weights: &'a [f32],
+        sumwt: &'a mut [f64],
+        dopsf: bool,
+        mapping: &'a [i32],
+        sparsification: &'a [bool],
+    ) -> crate::gridkernel::GridArgs<'a, T>;
+}
+
+impl<'a, T: crate::gridkernel::Cell> GridArgsExt<'a, T> for KernelFixture {
+    fn grid_args(
+        &'a self,
+        cfs: &'a [&'a [Complex32]],
+        cfs_conj: &'a [&'a [Complex32]],
+        cf_sides: &'a [usize],
+        cf_conj_sides: &'a [usize],
+        grid: &'a mut [T],
+        vis: &'a [Complex32],
+        flags: &'a [bool],
+        weights: &'a [f32],
+        sumwt: &'a mut [f64],
+        dopsf: bool,
+        mapping: &'a [i32],
+        sparsification: &'a [bool],
+    ) -> crate::gridkernel::GridArgs<'a, T> {
+        crate::gridkernel::GridArgs {
+            grid,
+            n_grid_chan: self.n_grid_chan,
+            n_grid_pol: self.n_grid_pol,
+            n_grid_x: self.n_grid_x,
+            n_grid_y: self.n_grid_y,
+            vis,
+            n_corr: self.n_corr,
+            n_chan: self.n_chan,
+            uvw: &self.uvw,
+            flags,
+            weights,
+            sumwt,
+            dopsf,
+            cfs,
+            cfs_conj,
+            cf_sides,
+            cf_conj_sides,
+            wave_ref_wave: self.wave_ref_wave,
+            wmax: self.wmax,
+            n_wplanes: self.n_wplanes,
+            overs: self.overs,
+            incr_u: self.incr_u,
+            incr_v: self.incr_v,
+            cu: self.cu,
+            cv: self.cv,
+            l0: self.l0,
+            m0: self.m0,
+            chan_equidistant: self.chan_equidistant,
+            freqs: &self.freqs,
+            mapping,
+            sparsification,
+            chan_mapping: &self.chan_mapping,
+            l_smearing: None,
+            corr_format: self.corr_format,
+            out_stokes: self.out_stokes,
+        }
+    }
+}

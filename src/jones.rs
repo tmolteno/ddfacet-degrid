@@ -63,7 +63,7 @@ impl Mat2 {
     }
 
     #[inline]
-    fn abs_at(&self, k: usize) -> f64 {
+    pub fn abs_at(&self, k: usize) -> f64 {
         self.0[k].abs()
     }
 }

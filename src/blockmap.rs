@@ -8,7 +8,7 @@
 //!  block 1: chStart, chEnd, Row[...],
 //!  ...]
 //! ```
-//! Blocks advance through the section area by NRowBlocks[i] int32 words.
+//! Blocks advance through the section area by `NRowBlocks[i]` int32 words.
 //! The C++ walks this with raw pointers and reads out of bounds if the
 //! buffer is malformed; this decoder validates as it goes and errors out.
 

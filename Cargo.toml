@@ -5,16 +5,28 @@ name = "ddfacet-degrid"
 # (`killMS._native.degridKernelVersion`).  DDFacet's
 # FastUnitTests/TestCrateVersion.py holds the `=X.Y.Z` pin in its `ddfacet-gridder`
 # manifest and pyproject.toml's version together.
-version = "0.16.30"
+version = "0.16.31"
 edition = "2021"
 license = "GPL-2.0-or-later"
-description = "DDFacet's BDA degridding kernel, and the Jones, Stokes and block-map helpers its gridding kernel shares"
+description = "The Python-free core of DDFacet and killMS's gridding: BDA degrid and gridding kernels, shared Jones/Stokes/block-map helpers, deconv and io lanes"
 repository = "https://github.com/tmolteno/ddfacet-degrid"
 readme = "README.md"
 keywords = ["astronomy", "interferometry", "degridding", "ddf"]
 
 [dependencies]
 num-complex = "0.4"
+# The gridding kernel and the deconv/io lanes that moved here from DDFacet's
+# ddfacet-gridder (the pyo3 wrappers stayed there).  The kernel itself
+# (degrid/jones/stokes/blockmap/corr) remains free of all of these.
+rayon = "1"
+# ndarray types cross the numpy boundary in the moved cores (hmp); same version numpy 0.29 uses
+ndarray = "0.17"
+rustfft = "6.4.1"
+libc = "0.2"
+casacure = "3.8.32"
+# The SSD genetic algorithms' generator (no rand/rand_distr: the draws are written out)
+rand_chacha = "0.3"
+rand_core = "0.6"
 
 [features]
 # The kernel test fixtures, for ddfacet-gridder's tests.  Off in every published build.

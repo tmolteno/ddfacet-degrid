@@ -1,17 +1,24 @@
 # ddfacet-degrid
 
-A rust common library for DDFacet and killMS gridding: DDFacet's BDA degridding kernel,
-and the Jones, Stokes and block-map helpers its gridding kernel shares.
+A rust common library for DDFacet and killMS gridding: the **whole Python-free core** of
+DDFacet's native backend -- the BDA degridding kernel, the gridding kernel, the Jones,
+Stokes and block-map helpers they share, the row semaphores, the SSD deconvolution lanes,
+the MS io lanes, the facet stitching and the batched FFT -- with its unit tests.
 
-Pure Rust — its only dependency is `num-complex`.  No pyo3, numpy, libc or casacure, and
-no global state, so the kernel is the same in any thread and in either extension module
-that calls it.
+Pure Rust: no pyo3 and no numpy anywhere in this crate.  The **kernel and what it shares**
+(`degrid`, `jones`, `stokes`, `blockmap`, `corr`) is stricter still — its only dependency
+is `num-complex`, and no libc, casacure or global state — so it is the same in any thread
+and in either extension module that calls it.  The wider core is a library and may use
+libc (semaphores), rustfft, casacure, rayon, rand and ndarray.  DDFacet's
+`ddfacet-gridder` keeps the pyo3 layer (the `#[pyfunction]`s and `#[pyclass]` wrappers) and
+calls in here.
 
 ## Who calls it
 
 * **DDFacet's `_ddfacet_gridder`** (the pyo3 module in `tmolteno/DDFacet`, `rust/ddfacet-gridder`):
-  its degrid entry adds the row semaphores DDFacet's workers need when they subtract into
-  one shared `vis`; its gridding kernel takes the shared Jones/Stokes/block-map code from here.
+  the whole Python-free core is this crate's; the extension keeps the `#[pyfunction]`s, the
+  `#[pyclass]` wrappers and the numpy conversion glue.  Its degrid entry adds the row
+  semaphores DDFacet's workers need when they subtract into one shared `vis`.
 * **killMS's `killMS._native`**: the per-facet loop of its Image sky model predict.  It pins the
   crate exactly (`ddfacet-degrid = "=X.Y.Z"`) and compares the version it linked
   (`killMS._native.degridKernelVersion`) with the version of the DDFacet it runs on; on a
@@ -24,8 +31,11 @@ at both callers.
 ## Provenance
 
 Imported from `tmolteno/DDFacet` (private), `rust/ddfacet-degrid`, at the v0.16.30 release
-commit `c892be82`, on 2026-12-09.  This repository is the source of truth since; DDFacet and
-killMS consume the crate from crates.io.
+commit `c892be82`, on 2026-12-09.  In the same cycle the Python-free core of DDFacet's
+`ddfacet-gridder` moved here with its 172 unit tests (228 run here in all); this
+repository is the source of truth since, and DDFacet and killMS consume the crate from
+crates.io.  The move is source relocation only: the extension DDFacet builds from it is
+bit-identical over the golden harness (39/39 cases at zero tolerance).
 
 ## Versioning and releases
 

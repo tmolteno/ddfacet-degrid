@@ -973,14 +973,14 @@ mod tests {
         }
     }
 
-    fn worst_rel(a: &[Complex32], b: &[Complex32]) -> f32 {
+    pub fn worst_rel(a: &[Complex32], b: &[Complex32]) -> f32 {
         let scale = a.iter().map(|v| v.norm()).fold(0.0f32, f32::max);
         assert!(scale > 1e-3, "the reference is all zero: the test would prove nothing");
         a.iter().zip(b).map(|(x, y)| (x - y).norm()).fold(0.0f32, f32::max) / scale
     }
 
     /// Several channels per block, two block shapes (even, and uneven with a one-channel block).
-    fn per_chan_blocks() -> Vec<Vec<(usize, usize, Vec<i32>)>> {
+    pub fn per_chan_blocks() -> Vec<Vec<(usize, usize, Vec<i32>)>> {
         let all = vec![0, 1, 2];
         vec![
             vec![(0, 3, all.clone()), (3, 6, all.clone())],
@@ -990,7 +990,7 @@ mod tests {
 
     /// (a) every weight row equal to row r of a band table == band mode with all channels in band r
     #[test]
-    fn per_chan_with_equal_rows_equals_band_mode() {
+    pub fn per_chan_with_equal_rows_equals_band_mode() {
         let (nb, n_chan, n_bands) = (3usize, 6usize, 4usize);
         for blocks in per_chan_blocks() {
             let case = PerChanCase::new(nb, n_chan, &blocks);
@@ -1013,7 +1013,7 @@ mod tests {
     /// (b), (c): distinct weights per channel inside multi-channel BDA blocks; the per-channel
     /// result for channel c is the band-mode result with every band row = w[c], taken at
     /// channel c -- with no Jones, per-visibility Jones (1) and per-block mean Jones (2).
-    fn per_chan_matches_band_mode_channel_by_channel(jones_mode: i32) {
+    pub fn per_chan_matches_band_mode_channel_by_channel(jones_mode: i32) {
         let (nb, n_chan) = (3usize, 6usize);
         for blocks in per_chan_blocks() {
             let case = PerChanCase::new(nb, n_chan, &blocks);
@@ -1049,24 +1049,24 @@ mod tests {
     }
 
     #[test]
-    fn per_chan_is_exact_per_channel_inside_multichannel_blocks() {
+    pub fn per_chan_is_exact_per_channel_inside_multichannel_blocks() {
         per_chan_matches_band_mode_channel_by_channel(0);
     }
 
     #[test]
-    fn per_chan_is_exact_per_channel_with_per_visibility_jones() {
+    pub fn per_chan_is_exact_per_channel_with_per_visibility_jones() {
         per_chan_matches_band_mode_channel_by_channel(1);
     }
 
     #[test]
-    fn per_chan_is_exact_per_channel_with_block_mean_jones() {
+    pub fn per_chan_is_exact_per_channel_with_block_mean_jones() {
         per_chan_matches_band_mode_channel_by_channel(2);
     }
 
     /// The weights differ per channel, so the result must too (guards against a kernel
     /// that quietly used one row for the whole block).
     #[test]
-    fn per_chan_weights_change_the_prediction_across_a_block() {
+    pub fn per_chan_weights_change_the_prediction_across_a_block() {
         let blocks = &per_chan_blocks()[0];
         let case = PerChanCase::new(2, 6, blocks);
         let w = case.weights(6, 5);
@@ -1079,7 +1079,7 @@ mod tests {
 
     /// (d) the weights must be exactly (n_chan, n_basis)
     #[test]
-    fn per_chan_refuses_weights_of_the_wrong_length() {
+    pub fn per_chan_refuses_weights_of_the_wrong_length() {
         let blocks = &per_chan_blocks()[0];
         let case = PerChanCase::new(2, 6, blocks);
         for rows in [5usize, 7, 1] {
@@ -1094,7 +1094,7 @@ mod tests {
     /// In per-channel mode `chan_mapping` only gates the block: negative skips it, and a value
     /// beyond the number of weight rows no longer does.
     #[test]
-    fn per_chan_chan_mapping_only_gates_the_block() {
+    pub fn per_chan_chan_mapping_only_gates_the_block() {
         let blocks = &per_chan_blocks()[0];
         let case = PerChanCase::new(2, 6, blocks);
         let w = case.weights(6, 3);
