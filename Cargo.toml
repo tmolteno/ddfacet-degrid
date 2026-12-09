@@ -1,0 +1,21 @@
+[package]
+name = "ddfacet-degrid"
+# DDFacet's version, always: the crate is published from every DDFacet release, and killMS
+# compares it with the version of the DDFacet it runs on
+# (`killMS._native.degridKernelVersion`).  DDFacet's
+# FastUnitTests/TestCrateVersion.py holds the `=X.Y.Z` pin in its `ddfacet-gridder`
+# manifest and pyproject.toml's version together.
+version = "0.16.30"
+edition = "2021"
+license = "GPL-2.0-or-later"
+description = "DDFacet's BDA degridding kernel, and the Jones, Stokes and block-map helpers its gridding kernel shares"
+repository = "https://github.com/tmolteno/ddfacet-degrid"
+readme = "README.md"
+keywords = ["astronomy", "interferometry", "degridding", "ddf"]
+
+[dependencies]
+num-complex = "0.4"
+
+[features]
+# The kernel test fixtures, for ddfacet-gridder's tests.  Off in every published build.
+testutil = []
