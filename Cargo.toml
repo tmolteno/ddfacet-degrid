@@ -5,7 +5,7 @@ name = "ddfacet-degrid"
 # (`killMS._native.degridKernelVersion`).  DDFacet's
 # FastUnitTests/TestCrateVersion.py holds the `=X.Y.Z` pin in its `ddfacet-gridder`
 # manifest and pyproject.toml's version together.
-version = "0.16.31"
+version = "0.16.32"
 edition = "2021"
 license = "GPL-2.0-or-later"
 description = "The Python-free core of DDFacet and killMS's gridding: BDA degrid and gridding kernels, shared Jones/Stokes/block-map helpers, deconv and io lanes"
